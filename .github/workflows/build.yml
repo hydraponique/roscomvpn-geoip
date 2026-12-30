@@ -92,6 +92,16 @@ jobs:
           unzip -j /tmp/GeoLite2-ASN-CSV.zip '*/GeoLite2-ASN-Blocks-*.csv' -d ./geolite2
           ls -l ./geolite2/
 
+          # curl -f не ловит ответ 200 с пустым или обрезанным телом
+          check() {
+            n=$(wc -l < "$1")
+            [ "$n" -ge "$2" ] || { echo "::error::$1: $n строк, нужно не меньше $2"; exit 1; }
+          }
+          check antifilternetwork.txt 10000
+          check refilter.txt 5000
+          check merged.sum 5000
+          check cdn.lst 500
+
       - name: Build geoip tool
         working-directory: geoip
         run: |
